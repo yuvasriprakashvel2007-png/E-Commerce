@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>E-Commerce Store</title>
+<style>
+body{
+    font-family: Arial;
+    text-align:center;
+    background:#cea7dd;
+}
+h1{
+    font-family: Arial, sans-serif;
+}
+.product{
+    background:white;
+    padding:20px;
+    width:250px;
+    margin:30px auto;
+    border-radius:10px;
+}
+button{
+    padding:10px;
+    color:white;
+    background:green;
+    border:none;
+}
+</style>
+</head>
+
+<body>
+
+<h1> The Velvet Cart</h1>
+
+<h2>Cart Items: <span id="cart">0</span></h2>
+<h2>Total Price: ₹<span id="total">0</span></h2>
+<h2>Categories</h2>
+
+<button>Electronics</button>
+<button>Accessories</button>
+<button>Headphones</button>
+
+<div class="product">
+<h3>Wireless Mouse</h3>
+<p>Price: ₹499</p>
+<img src="img/mouse.jpg" alt="Mouse" width="200px">
+<button onclick="addCart(499)">Add To Cart</button>
+</div>
+<div class="product">
+<h3>Keyboard</h3>
+<p>Price: ₹799</p>
+<img src="img/keyboard.jpg" alt="Mouse" width="200px">
+<button onclick="addCart(799)">Add To Cart</button>
+</div>
+
+<div class="product">
+<h3>Headphone</h3>
+<p>Price: ₹999</p>
+<img src="img/headphone.jpg" alt="Mouse" width="200px">
+<button onclick="addCart(999)">Add To Cart</button>
+</div>
+
+<script>
+let count = 0;
+let total = 0;
+
+function addCart(price){
+    count++;
+    total += price;
+
+    document.getElementById("cart").innerText = count;
+    document.getElementById("total").innerText = total;
+}
+</script>
+
+</body>
+</html>
