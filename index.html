@@ -1,74 +1,263 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-<title>E-Commerce Store</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Velvet Cart</title>
 <style>
-body{
-    font-family: Arial;
-    text-align:center;
-    background:#cea7dd;
-}
-h1{
-    font-family: Arial, sans-serif;
-}
-.product{
-    background:white;
-    padding:20px;
-    width:250px;
-    margin:30px auto;
-    border-radius:10px;
-}
-button{
-    padding:10px;
-    color:white;
-    background:green;
-    border:none;
-}
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+    body {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        background: #f4f4f9;
+        color: #333;
+        padding: 20px;
+    }
+    header {
+        text-align: center;
+        margin-bottom: 25px;
+    }
+    h1 {
+        color: #4a154b;
+        margin-bottom: 15px;
+    }
+    .cart-summary {
+        background: #fff;
+        display: inline-block;
+        padding: 12px 25px;
+        border-radius: 30px;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        margin-bottom: 20px;
+    }
+    .cart-summary span {
+        color: #611f69;
+        font-weight: bold;
+    }
+    .categories {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+    .cat-btn {
+        padding: 8px 18px;
+        color: #4a154b;
+        background: #fff;
+        border: 2px solid #4a154b;
+        border-radius: 20px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+    .cat-btn:hover, .cat-btn.active {
+        background: #4a154b;
+        color: #fff;
+    }
+    .products-container {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+        gap: 25px;
+        max-width: 1100px;
+        margin: 0 auto;
+    }
+    .product {
+        background: white;
+        padding: 20px;
+        border-radius: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        text-align: center;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .product:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+    .product img {
+        width: 100%;
+        height: 180px;
+        object-fit: cover;
+        border-radius: 10px;
+        margin: 10px 0;
+    }
+    .product h3 {
+        font-size: 1.1rem;
+        margin-top: 5px;
+    }
+    .product p {
+        color: #2e7d32;
+        font-weight: bold;
+        font-size: 1.2rem;
+        margin: 8px 0;
+    }
+    .add-btn {
+        padding: 10px 18px;
+        color: white;
+        background: #2e7d32;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: bold;
+        width: 100%;
+        transition: background 0.2s;
+    }
+    .add-btn:hover {
+        background: #1b5e20;
+    }
+    .clear-btn {
+        background: #c62828;
+        color: white;
+        border: none;
+        padding: 6px 14px;
+        border-radius: 12px;
+        cursor: pointer;
+        margin-left: 10px;
+        font-size: 0.8rem;
+    }
+    
+    /* Notification Toast */
+    #toast {
+        visibility: hidden;
+        min-width: 250px;
+        background-color: #333;
+        color: #fff;
+        text-align: center;
+        border-radius: 8px;
+        padding: 12px;
+        position: fixed;
+        z-index: 100;
+        bottom: 30px;
+        left: 50%;
+        transform: translateX(-50%);
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+    }
+    #toast.show {
+        visibility: visible;
+        animation: fadein 0.5s, fadeout 0.5s 2.5s;
+    }
+    @keyframes fadein {
+        from {bottom: 0; opacity: 0;}
+        to {bottom: 30px; opacity: 1;}
+    }
+    @keyframes fadeout {
+        from {bottom: 30px; opacity: 1;}
+        to {bottom: 0; opacity: 0;}
+    }
 </style>
 </head>
 
 <body>
 
-<h1> The Velvet Cart</h1>
+<header>
+    <h1>🛍️ The Velvet Cart</h1>
+    <div class="cart-summary">
+        Cart Items: <span id="cart">0</span> | Total Price: ₹<span id="total">0</span>
+        <button class="clear-btn" onclick="clearCart()">Reset</button>
+    </div>
+</header>
 
-<h2>Cart Items: <span id="cart">0</span></h2>
-<h2>Total Price: ₹<span id="total">0</span></h2>
-<h2>Categories</h2>
-
-<button>Electronics</button>
-<button>Accessories</button>
-<button>Headphones</button>
-
-<div class="product">
-<h3>Wireless Mouse</h3>
-<p>Price: ₹499</p>
-<img src="img/mouse.jpg" alt="Mouse" width="200px">
-<button onclick="addCart(499)">Add To Cart</button>
-</div>
-<div class="product">
-<h3>Keyboard</h3>
-<p>Price: ₹799</p>
-<img src="img/keyboard.jpg" alt="Mouse" width="200px">
-<button onclick="addCart(799)">Add To Cart</button>
+<div class="categories">
+    <button class="cat-btn active" onclick="filterCategory('all', this)">All</button>
+    <button class="cat-btn" onclick="filterCategory('Accessories', this)">Accessories</button>
+    <button class="cat-btn" onclick="filterCategory('Electronics', this)">Electronics</button>
+    <button class="cat-btn" onclick="filterCategory('Headphones', this)">Headphones</button>
+    <button class="cat-btn" onclick="filterCategory('Wearables', this)">Wearables</button>
 </div>
 
-<div class="product">
-<h3>Headphone</h3>
-<p>Price: ₹999</p>
-<img src="img/headphone.jpg" alt="Mouse" width="200px">
-<button onclick="addCart(999)">Add To Cart</button>
+<div class="products-container">
+    <div class="product" data-category="Accessories">
+        <img src="https://images.unsplash.com/photo-1615663245857-ac93bb7c39e7?w=400" alt="Wireless Mouse">
+        <h3>Wireless Mouse</h3>
+        <p>₹499</p>
+        <button class="add-btn" onclick="addCart('Wireless Mouse', 499)">Add To Cart</button>
+    </div>
+
+    <div class="product" data-category="Electronics">
+        <img src="https://images.unsplash.com/photo-1587829741301-dc798b83add3?w=400" alt="Mechanical Keyboard">
+        <h3>Mechanical Keyboard</h3>
+        <p>₹1,299</p>
+        <button class="add-btn" onclick="addCart('Keyboard', 1299)">Add To Cart</button>
+    </div>
+
+    <div class="product" data-category="Headphones">
+        <img src="https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=400" alt="Wireless Headphone">
+        <h3>Pro Headphones</h3>
+        <p>₹1,999</p>
+        <button class="add-btn" onclick="addCart('Headphone', 1999)">Add To Cart</button>
+    </div>
+
+    <div class="product" data-category="Wearables">
+        <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=400" alt="Smart Watch">
+        <h3>Smart Fitness Watch</h3>
+        <p>₹2,499</p>
+        <button class="add-btn" onclick="addCart('Smart Watch', 2499)">Add To Cart</button>
+    </div>
+
+    <div class="product" data-category="Electronics">
+        <img src="https://images.unsplash.com/photo-1608043152269-423dbba4e7e1?w=400" alt="Bluetooth Speaker">
+        <h3>Bluetooth Speaker</h3>
+        <p>₹1,499</p>
+        <button class="add-btn" onclick="addCart('Bluetooth Speaker', 1499)">Add To Cart</button>
+    </div>
+
+    <div class="product" data-category="Accessories">
+        <img src="https://www.fingers.co.in/mobile-accessories/power-banks/fuel--k3"alt="Power Bank">
+        <h3>10000mAh Power Bank</h3>
+        <p>₹899</p>
+        <button class="add-btn" onclick="addCart('Power Bank', 899)">Add To Cart</button>
+    </div>
 </div>
+
+<div id="toast">Item added to cart!</div>
 
 <script>
 let count = 0;
 let total = 0;
 
-function addCart(price){
+function addCart(itemName, price) {
     count++;
     total += price;
 
     document.getElementById("cart").innerText = count;
     document.getElementById("total").innerText = total;
+
+    showToast(`${itemName} added to cart!`);
+}
+
+function clearCart() {
+    count = 0;
+    total = 0;
+    document.getElementById("cart").innerText = count;
+    document.getElementById("total").innerText = total;
+    showToast("Cart cleared!");
+}
+
+function showToast(message) {
+    let toast = document.getElementById("toast");
+    toast.innerText = message;
+    toast.className = "show";
+    setTimeout(() => { toast.className = toast.className.replace("show", ""); }, 3000);
+}
+
+function filterCategory(category, element) {
+    let buttons = document.querySelectorAll('.cat-btn');
+    buttons.forEach(btn => btn.classList.remove('active'));
+    element.classList.add('active');
+
+    let products = document.querySelectorAll('.product');
+    products.forEach(product => {
+        if (category === 'all' || product.getAttribute('data-category') === category) {
+            product.style.display = 'flex';
+        } else {
+            product.style.display = 'none';
+        }
+    });
 }
 </script>
 
